@@ -1,0 +1,9 @@
+{
+  "attribute.name.cattributes.crit_chance": "Crit Chance",
+  "attribute.name.cattributes.crit_damage": "Crit Damage",
+  "attribute.name.cattributes.generic_damage_multiplier": "Generic Damage Multiplier",
+  "attribute.name.cattributes.melee_damage_multiplier": "Melee Damage Multiplier",
+  "attribute.name.cattributes.gun_damage_multiplier": "Gun Damage Multiplier",
+  "attribute.name.cattributes.rpm_multiplier": "RPM Multiplier",
+  "attribute.name.cattributes.reload_speed_multiplier": "Reload Speed Multiplier"
+}

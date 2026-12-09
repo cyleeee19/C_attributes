@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="cattributes"
+version="0.1.0"
+displayName="Cylee's Attributes"
+authors="cylee"
+description='''Attribute lib with cross-mod crit integration, tacz integration and shot/hit tracking.'''
+
+[[dependencies.cattributes]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.19,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.cattributes]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
