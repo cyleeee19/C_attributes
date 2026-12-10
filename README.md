@@ -1,32 +1,10 @@
-# Cattributes Developer Guide (Minecraft 1.20.1 Forge + TaCZ)
+# C_attributes README
 
-**Cattributes** (`modid: cattributes`) is an attribute, crit, modifier-queue, and hit/miss/streak tracking library for **Minecraft 1.20.1 (Forge)** with first-class **Timeless and Classics Zero (TaCZ)** and **melee** integration.
-
----
-
-## 1. Setup & Dependency
-
-### `META-INF/mods.toml`
-```toml
-[[dependencies.yourmod]]
-modId="cattributes"
-mandatory=true
-versionRange="[0.1.0,)"
-ordering="AFTER"
-side="BOTH"
-```
-
-### `build.gradle`
-Add the Cattributes jar (from Maven or `libs/`):
-```groovy
-dependencies {
-    implementation fg.deobf("com.cylee.cattributes:cattributes:0.1.0")
-}
-```
+**C_attributes** (`modid: cattributes`) is an attribute, crit, modifier-queue, and hit/miss/streak tracking library for **Minecraft 1.20.1 (Forge)** with first-class **Timeless and Classics Zero (TaCZ)** and **melee** integration.
 
 ---
 
-## 2. Registered Attributes (`ModAttributes`)
+## 1. Registered Attributes (`ModAttributes`)
 
 All attributes are registered on every `LivingEntity` type and synced to clients automatically. Vanilla jump-crits are controlled by the `allowVanillaJumpCrits` gamerule (default `false`) and per-entity permanent/timed overrides (`JumpCrits`).
 
@@ -48,7 +26,7 @@ All attributes are registered on every `LivingEntity` type and synced to clients
 
 ---
 
-## 3. Queueing Attack Modifiers (`AttackModifierQueue`)
+## 2. Queueing Attack Modifiers (`AttackModifierQueue`)
 
 Modifiers can be queued per-entity across **three FIFO channels** (`AttackChannel`):
 - **`GUN`**: Drained on TaCZ `GunFireEvent` (applies to every `EntityKineticBullet` spawned by that shot, including shotguns).
@@ -133,7 +111,7 @@ You can also read any attribute's computed per-attack value inside your hooks vi
 
 ---
 
-## 4. Magazine & Reload Modifiers (`MagazineModifierQueue`)
+## 3. Magazine & Reload Modifiers (`MagazineModifierQueue`)
 
 Magazine modifiers pair any `AttackModifier` with a **`MagCondition`** predicate and can be queued either **on a `LivingEntity`** (transfers to whichever gun reloads first) or **on a specific gun `ItemStack`**.
 
@@ -172,7 +150,7 @@ MagazineModifierQueue.addCurrentMag(player.getMainHandItem(), new MagazineModifi
 
 ---
 
-## 5. Events & Streak Tracking
+## 4. Events & Streak Tracking
 
 All events are posted server-side on `MinecraftForge.EVENT_BUS` and cover **both TaCZ guns and melee**.
 
@@ -222,7 +200,7 @@ public void onMiss(AttackMissEvent event) {
 
 ---
 
-## 6. Timed Attributes (`TimedAttributes`)
+## 5. Timed Attributes (`TimedAttributes`)
 
 Apply temporary transient attribute modifiers to any entity for a duration in seconds (automatically removed when expired):
 
@@ -236,7 +214,7 @@ TimedAttributes.apply(player, ModAttributes.RPM_MULTIPLIER.get(), 0.5, Operation
 
 ---
 
-## 7. In-Game Commands (Permission Level 2)
+## 6. In-Game Commands (Permission Level 2)
 
 Operations match vanilla Minecraft's attribute command names: `add_value`, `add_multiplied_base`, `add_multiplied_total`. Queue and magazine commands also support `set` (overrides the attribute for that attack/mag; on `cattributes:lifesteal_cap` this also sets an independent per-attack cap).
 
