@@ -28,20 +28,23 @@ dependencies {
 
 ## 2. Registered Attributes (`ModAttributes`)
 
-All attributes are registered on every `LivingEntity` type and synced to clients automatically. Vanilla jump-crits are disabled (`CriticalHitEvent` → `DENY`) so all gun and melee crits go through Cattributes.
+All attributes are registered on every `LivingEntity` type and synced to clients automatically. Vanilla jump-crits are controlled by the `allowVanillaJumpCrits` gamerule (default `false`) and per-entity permanent/timed overrides (`JumpCrits`).
 
 | Registry ID | Default | Range | Behavior |
 | :--- | :---: | :---: | :--- |
 | `cattributes:crit_chance` | `0.1` | `0.0 – 1.0` | Chance to crit (rolled once per shot/swing; shared across all shotgun pellets). |
 | `cattributes:crit_damage` | `1.5` | `0.0 – 1024.0` | Damage multiplier on crit (also spawns crit particles & plays crit sound). |
-| `cattributes:generic_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies both gun and melee damage. |
-| `cattributes:melee_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies melee damage (combined multiplicatively with generic). |
-| `cattributes:gun_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies TaCZ gun damage (combined multiplicatively with generic). |
+| `cattributes:universal_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies both gun and melee damage. |
+| `cattributes:melee_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies melee damage (combined multiplicatively with universal). |
+| `cattributes:gun_damage_multiplier` | `1.0` | `0.0 – 1024.0` | Multiplies TaCZ gun damage (combined multiplicatively with universal). |
 | `cattributes:rpm_multiplier` | `1.0` | `0.1 – 1024.0` | Scales semi/auto fire rate, burst shot delay, burst cooldown, manual-action bolt speed, and shoot/bolt animations. |
 | `cattributes:reload_speed_multiplier` | `1.0` | `0.1 – 1024.0` | Scales reload duration (default, tactical, empty, shell-by-shell, and Lua-scripted reloads) and reload animations. |
+| `cattributes:lifesteal` | `0.0` | `0.0 – 1024.0` | Heals the attacker by `postArmorDamage * lifesteal` on `LivingDamageEvent` (gun and melee). |
+| `cattributes:lifesteal_cap` | `1024.0` | `0.0 – 1024.0` | Max HP healed from lifesteal per 20-tick window; excess healing is ignored until the window resets. |
+| `cattributes:direct_hps` | `0.0` | `0.0 – ∞` | Uncapped direct HP/s healing (heals every 5 ticks; independent of `lifesteal_cap`). |
 
 > **Damage formula on hit**:
-> `baseDamage * (genericMult * specificMult) * (isCrit ? critDamage : 1.0)`
+> `baseDamage * (universalMult * specificMult) * (isCrit ? critDamage : 1.0)`
 
 ---
 
@@ -73,13 +76,19 @@ AttackModifierQueue.queueSequential(player, AttackChannel.GUN,
         new AttributeAttackModifier(ModAttributes.CRIT_CHANCE.get(), 0.5, Operation.ADDITION),
         new AttributeAttackModifier(ModAttributes.CRIT_CHANCE.get(), 0.1, Operation.ADDITION));
 
-// 3. Next 3 attacks (gun or melee) get +50% total generic damage multiplier
+// 3. Next 3 attacks (gun or melee) get +50% total universal damage multiplier
 AttackModifierQueue.queueForNextN(player, AttackChannel.UNIVERSAL, 3,
-        new AttributeAttackModifier(ModAttributes.GENERIC_DAMAGE_MULTIPLIER.get(), 0.5, Operation.MULTIPLY_TOTAL));
+        new AttributeAttackModifier(ModAttributes.UNIVERSAL_DAMAGE_MULTIPLIER.get(), 0.5, Operation.MULTIPLY_TOTAL));
 
 // 4. Target a specific future attack offset (0 = next, 1 = after that)
 AttackModifierQueue.queueAtOffset(player, AttackChannel.MELEE, 1,
         new AttributeAttackModifier(ModAttributes.MELEE_DAMAGE_MULTIPLIER.get(), 0.25, Operation.ADDITION));
+
+// 5. Override (set) an attribute for a single hit, or queue lifesteal with an independent cap
+AttackModifierQueue.queueNext(player, AttackChannel.UNIVERSAL,
+        LifestealOverrideModifier.bonus(0.25, 20.0)); // +25% lifesteal, independent 20 HP cap for this attack
+AttackModifierQueue.queueNext(player, AttackChannel.GUN,
+        LifestealOverrideModifier.exact(0.50, 30.0)); // exact 50% lifesteal, independent 30 HP cap for this attack
 ```
 
 ### Creating Custom Modifiers (`AttackModifier`)
@@ -213,11 +222,27 @@ public void onMiss(AttackMissEvent event) {
 
 ---
 
-## 6. In-Game Commands (Permission Level 2)
+## 6. Timed Attributes (`TimedAttributes`)
+
+Apply temporary transient attribute modifiers to any entity for a duration in seconds (automatically removed when expired):
+
+```java
+// +2 HP/s direct healing for 6 seconds (stackable)
+TimedAttributes.apply(player, ModAttributes.DIRECT_HPS.get(), 2.0, Operation.ADDITION, 6.0);
+
+// +50% RPM for 10 seconds with a refreshable key (re-applying resets timer instead of stacking)
+TimedAttributes.apply(player, ModAttributes.RPM_MULTIPLIER.get(), 0.5, Operation.ADDITION, 10.0, "yourmod:overdrive");
+```
+
+---
+
+## 7. In-Game Commands (Permission Level 2)
+
+Operations match vanilla Minecraft's attribute command names: `add_value`, `add_multiplied_base`, `add_multiplied_total`. Queue and magazine commands also support `set` (overrides the attribute for that attack/mag; on `cattributes:lifesteal_cap` this also sets an independent per-attack cap).
 
 ```mcfunction
 # Queue attack modifiers
-/cattributes queue <targets> <gun|melee|universal> <attribute> <addition|multiply_base|multiply_total> <value>
+/cattributes queue <targets> <gun|melee|universal> <attribute> <add_value|add_multiplied_base|add_multiplied_total|set> <value>
 /cattributes queue <targets> <channel> <attribute> <operation> <value> offset <offset>
 /cattributes queue <targets> <channel> <attribute> <operation> <value> count <count>
 /cattributes clear <targets>
@@ -229,4 +254,18 @@ public void onMiss(AttackMissEvent event) {
 /cattributes mag <targets> <scope> <attribute> <operation> <value> first_rounds <n>
 /cattributes mag <targets> <scope> <attribute> <operation> <value> last_rounds <n>
 /cattributes clear_mag <targets>
+
+# Timed attribute modifiers (e.g. +2 HP/s for 6 seconds)
+/cattributes timed <targets> <attribute> <operation> <value> <seconds> [key]
+/cattributes timed @s cattributes:direct_hps add_value 2 6
+/cattributes clear_timed <targets>
+
+# Vanilla jump crits (gamerule + per-entity permanent/timed overrides)
+/gamerule allowVanillaJumpCrits <true|false>
+/cattributes jump_crits <targets> <true|false>
+/cattributes jump_crits <targets> <true|false> <seconds> [key]
+/cattributes jump_crits <targets> reset
+
+# Cleanse all negative (HARMFUL) status effects
+/cattributes cleanse <targets>
 ```

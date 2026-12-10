@@ -6,6 +6,7 @@ import com.cylee.cattributes.api.AttackHitContext;
 import com.cylee.cattributes.api.AttackType;
 import com.cylee.cattributes.core.AttackTracker;
 import com.cylee.cattributes.core.EntityModifierQueues;
+import com.cylee.cattributes.core.JumpCritTracker;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,8 +22,9 @@ public final class MeleeEventHandler {
 
     @SubscribeEvent
     public void onVanillaCriticalHit(CriticalHitEvent event) {
-        // Disable vanilla jump crits so Cattributes handles all crit rolls consistently
-        event.setResult(Event.Result.DENY);
+        if (!JumpCritTracker.isAllowed(event.getEntity())) {
+            event.setResult(Event.Result.DENY);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -63,7 +65,7 @@ public final class MeleeEventHandler {
         if (target.level().isClientSide()) {
             return;
         }
-        AttackContext context = AttackTracker.pollActiveMeleeContext(target.getUUID());
+        AttackContext context = AttackTracker.peekActiveMeleeContext(target.getUUID());
         if (context == null) {
             return;
         }

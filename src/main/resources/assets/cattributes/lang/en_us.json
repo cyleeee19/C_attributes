@@ -1,9 +1,14 @@
 {
   "attribute.name.cattributes.crit_chance": "Crit Chance",
   "attribute.name.cattributes.crit_damage": "Crit Damage",
-  "attribute.name.cattributes.generic_damage_multiplier": "Generic Damage Multiplier",
+  "attribute.name.cattributes.universal_damage_multiplier": "Universal Damage Multiplier",
   "attribute.name.cattributes.melee_damage_multiplier": "Melee Damage Multiplier",
   "attribute.name.cattributes.gun_damage_multiplier": "Gun Damage Multiplier",
   "attribute.name.cattributes.rpm_multiplier": "RPM Multiplier",
-  "attribute.name.cattributes.reload_speed_multiplier": "Reload Speed Multiplier"
+  "attribute.name.cattributes.reload_speed_multiplier": "Reload Speed Multiplier",
+  "attribute.name.cattributes.lifesteal": "Lifesteal",
+  "attribute.name.cattributes.lifesteal_cap": "Lifesteal Cap (HP/s)",
+  "attribute.name.cattributes.direct_hps": "Direct Healing (HP/s)",
+  "gamerule.allowVanillaJumpCrits": "Allow Vanilla Jump Crits",
+  "gamerule.allowVanillaJumpCrits.description": "Whether vanilla melee jump critical hits are enabled by default."
 }

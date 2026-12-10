@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Built-in modifier attached to every attack after attribute computation.
- * Scales damage by the combined generic * (gun or melee) damage multiplier.
+ * Scales damage by the combined universal * (gun or melee) damage multiplier.
  */
 public record DamageMultiplierModifier(float multiplier) implements AttackModifier {
     public static final ResourceLocation ID = new ResourceLocation(Cattributes.MODID, "damage_multiplier");

@@ -45,11 +45,11 @@ public final class AttackTracker {
         float totalCritDamage = (float) context.getStatValue(ModAttributes.CRIT_DAMAGE.get());
         boolean isCrit = attacker != null && attacker.getRandom().nextDouble() < totalCritChance;
 
-        double totalGenericMult = context.getStatValue(ModAttributes.GENERIC_DAMAGE_MULTIPLIER.get());
+        double totalUniversalMult = context.getStatValue(ModAttributes.UNIVERSAL_DAMAGE_MULTIPLIER.get());
         double totalSpecificMult = context.getAttackType() == AttackType.GUN
                 ? context.getStatValue(ModAttributes.GUN_DAMAGE_MULTIPLIER.get())
                 : context.getStatValue(ModAttributes.MELEE_DAMAGE_MULTIPLIER.get());
-        float totalDamageMultiplier = (float) (totalGenericMult * totalSpecificMult);
+        float totalDamageMultiplier = (float) (totalUniversalMult * totalSpecificMult);
 
         context.setData(AttackDataKey.DAMAGE_MULTIPLIER, totalDamageMultiplier);
         context.addModifier(new DamageMultiplierModifier(totalDamageMultiplier));
@@ -154,6 +154,11 @@ public final class AttackTracker {
     }
 
     @Nullable
+    public static AttackContext peekActiveMeleeContext(UUID targetId) {
+        return ACTIVE_MELEE_BY_TARGET.get(targetId);
+    }
+
+    @Nullable
     public static AttackContext pollActiveMeleeContext(UUID targetId) {
         return ACTIVE_MELEE_BY_TARGET.remove(targetId);
     }
@@ -180,6 +185,7 @@ public final class AttackTracker {
         EntityModifierQueues.clearAll();
         MagazineTracker.clearAll();
         AttackStreakTracker.clearAll();
+        LifestealTracker.clearAll();
     }
 
     private record PendingGunShot(AttackContext context, EntityModifierQueues.DrainedPair drained) {}

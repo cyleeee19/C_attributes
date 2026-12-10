@@ -1,13 +1,13 @@
 modLoader="javafml"
 loaderVersion="[47,)"
-license="All Rights Reserved"
+license="${mod_license}"
 
 [[mods]]
-modId="cattributes"
-version="0.1.0"
-displayName="Cylee's Attributes"
-authors="cylee"
-description='''Attribute lib with cross-mod crit integration, tacz integration and shot/hit tracking.'''
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
 
 [[dependencies.cattributes]]
 modId="forge"

@@ -1,6 +1,7 @@
 package com.cylee.cattributes.api;
 
 import com.cylee.cattributes.modifier.AttributeAttackModifier;
+import com.cylee.cattributes.modifier.AttributeOverrideModifier;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,7 +37,7 @@ public final class AttackContext {
     private final long createdTick;
 
     private final Map<ResourceLocation, AttackModifier> modifiers = new LinkedHashMap<>();
-    private final List<AttributeAttackModifier> statAttackModifiers = new ArrayList<>();
+    private final List<AttackModifier> statAttackModifiers = new ArrayList<>();
     private final Map<Attribute, StatAccumulator> statAccumulators = new HashMap<>();
     private final Map<AttackDataKey<?>, Object> data = new HashMap<>();
 
@@ -44,6 +45,7 @@ public final class AttackContext {
     private final Set<UUID> hitTargets = new HashSet<>();
     private int spawnedBulletCount = 0;
     private int hitCount = 0;
+    private float independentLifestealHealed = 0.0F;
     private boolean globalStreakUpdated = false;
     private boolean critEventPosted = false;
 
@@ -98,8 +100,8 @@ public final class AttackContext {
     }
 
     public void addModifier(AttackModifier modifier) {
-        if (modifier instanceof AttributeAttackModifier statMod) {
-            statAttackModifiers.add(statMod);
+        if (modifier instanceof AttributeAttackModifier || modifier instanceof AttributeOverrideModifier) {
+            statAttackModifiers.add(modifier);
         } else {
             modifiers.merge(modifier.getId(), modifier, AttackModifier::merge);
         }
@@ -118,6 +120,18 @@ public final class AttackContext {
 
     public void addStatModifier(Attribute attribute, double amount, AttributeModifier.Operation operation) {
         statAccumulators.computeIfAbsent(attribute, a -> new StatAccumulator()).add(amount, operation);
+    }
+
+    public void setStatOverride(Attribute attribute, double value) {
+        statAccumulators.computeIfAbsent(attribute, a -> new StatAccumulator()).setOverride(value);
+    }
+
+    public float getIndependentLifestealHealed() {
+        return independentLifestealHealed;
+    }
+
+    public void addIndependentLifestealHealed(float amount) {
+        this.independentLifestealHealed += Math.max(0.0F, amount);
     }
 
     /**

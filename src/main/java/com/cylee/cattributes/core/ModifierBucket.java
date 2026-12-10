@@ -2,6 +2,7 @@ package com.cylee.cattributes.core;
 
 import com.cylee.cattributes.api.AttackModifier;
 import com.cylee.cattributes.modifier.AttributeAttackModifier;
+import com.cylee.cattributes.modifier.AttributeOverrideModifier;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -12,11 +13,11 @@ import java.util.Map;
 
 public final class ModifierBucket {
     private final Map<ResourceLocation, AttackModifier> keyedModifiers = new LinkedHashMap<>();
-    private final List<AttributeAttackModifier> statModifiers = new ArrayList<>();
+    private final List<AttackModifier> statModifiers = new ArrayList<>();
 
     public void add(AttackModifier modifier) {
-        if (modifier instanceof AttributeAttackModifier statMod) {
-            statModifiers.add(statMod);
+        if (modifier instanceof AttributeAttackModifier || modifier instanceof AttributeOverrideModifier) {
+            statModifiers.add(modifier);
         } else {
             keyedModifiers.merge(modifier.getId(), modifier, AttackModifier::merge);
         }

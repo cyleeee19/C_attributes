@@ -27,9 +27,9 @@ public final class ModAttributes {
                     .setSyncable(true)
     );
 
-    public static final RegistryObject<Attribute> GENERIC_DAMAGE_MULTIPLIER = ATTRIBUTES.register(
-            "generic_damage_multiplier",
-            () -> new RangedAttribute("attribute.name." + Cattributes.MODID + ".generic_damage_multiplier", 1.0D, 0.0D, 1024.0D)
+    public static final RegistryObject<Attribute> UNIVERSAL_DAMAGE_MULTIPLIER = ATTRIBUTES.register(
+            "universal_damage_multiplier",
+            () -> new RangedAttribute("attribute.name." + Cattributes.MODID + ".universal_damage_multiplier", 1.0D, 0.0D, 1024.0D)
                     .setSyncable(true)
     );
 
@@ -57,6 +57,24 @@ public final class ModAttributes {
                     .setSyncable(true)
     );
 
+    public static final RegistryObject<Attribute> LIFESTEAL = ATTRIBUTES.register(
+            "lifesteal",
+            () -> new RangedAttribute("attribute.name." + Cattributes.MODID + ".lifesteal", 0.0D, 0.0D, 1024.0D)
+                    .setSyncable(true)
+    );
+
+    public static final RegistryObject<Attribute> LIFESTEAL_CAP = ATTRIBUTES.register(
+            "lifesteal_cap",
+            () -> new RangedAttribute("attribute.name." + Cattributes.MODID + ".lifesteal_cap", 1024.0D, 0.0D, 1024.0D)
+                    .setSyncable(true)
+    );
+
+    public static final RegistryObject<Attribute> DIRECT_HPS = ATTRIBUTES.register(
+            "direct_hps",
+            () -> new RangedAttribute("attribute.name." + Cattributes.MODID + ".direct_hps", 0.0D, 0.0D, Double.MAX_VALUE)
+                    .setSyncable(true)
+    );
+
     private ModAttributes() {}
 
     public static void register(IEventBus modEventBus) {
@@ -72,8 +90,8 @@ public final class ModAttributes {
             if (!event.has(type, CRIT_DAMAGE.get())) {
                 event.add(type, CRIT_DAMAGE.get());
             }
-            if (!event.has(type, GENERIC_DAMAGE_MULTIPLIER.get())) {
-                event.add(type, GENERIC_DAMAGE_MULTIPLIER.get());
+            if (!event.has(type, UNIVERSAL_DAMAGE_MULTIPLIER.get())) {
+                event.add(type, UNIVERSAL_DAMAGE_MULTIPLIER.get());
             }
             if (!event.has(type, MELEE_DAMAGE_MULTIPLIER.get())) {
                 event.add(type, MELEE_DAMAGE_MULTIPLIER.get());
@@ -86,6 +104,15 @@ public final class ModAttributes {
             }
             if (!event.has(type, RELOAD_SPEED_MULTIPLIER.get())) {
                 event.add(type, RELOAD_SPEED_MULTIPLIER.get());
+            }
+            if (!event.has(type, LIFESTEAL.get())) {
+                event.add(type, LIFESTEAL.get());
+            }
+            if (!event.has(type, LIFESTEAL_CAP.get())) {
+                event.add(type, LIFESTEAL_CAP.get());
+            }
+            if (!event.has(type, DIRECT_HPS.get())) {
+                event.add(type, DIRECT_HPS.get());
             }
         }
     }

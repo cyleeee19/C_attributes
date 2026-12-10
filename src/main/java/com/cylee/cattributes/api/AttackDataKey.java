@@ -14,6 +14,8 @@ public final class AttackDataKey<T> {
             of(new ResourceLocation(Cattributes.MODID, "damage_multiplier"), Float.class);
     public static final AttackDataKey<AttackStreakSnapshot> STREAKS =
             of(new ResourceLocation(Cattributes.MODID, "streaks"), AttackStreakSnapshot.class);
+    public static final AttackDataKey<Float> LIFESTEAL_INDEPENDENT_CAP =
+            of(new ResourceLocation(Cattributes.MODID, "lifesteal_independent_cap"), Float.class);
 
     private final ResourceLocation id;
     private final Class<T> type;
